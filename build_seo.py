@@ -120,6 +120,7 @@ letter-spacing:.06em;text-transform:uppercase;color:var(--amber-deep);margin-bot
 .degerlendirme p{margin:0 0 12px;font-size:16px;line-height:1.6;color:var(--ink-soft)}
 .degerlendirme p:last-child{margin-bottom:0}
 .body h3.sec{font-family:"Source Serif 4",Georgia,serif;font-size:21px;font-weight:700;color:var(--navy);margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);letter-spacing:-.01em}
+.body h4.sub{font-size:17px;font-weight:700;color:var(--navy);margin:20px 0 8px;padding-left:10px;border-left:3px solid var(--amber-deep,#b0812a)}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin:22px 0 4px}
 .tags a{font-size:12px;color:var(--amber-deep);background:#f3e8cd;
 border-radius:20px;padding:4px 11px}
@@ -233,6 +234,7 @@ def article_page(p):
     desc  = re.sub(r"\s+"," ",desc).strip()[:300]
     def _ln(x):
         x=str(x)
+        if x.startswith("### "): return f'<h4 class="sub">{esc(x[4:])}</h4>'
         return f'<h3 class="sec">{esc(x[3:])}</h3>' if x.startswith("## ") else f"<p>{linkify(x)}</p>"
     body  = "".join(_ln(x) for x in p.get("govde",[])) or f"<p>{esc(p.get('spot',''))}</p>"
     tags  = "".join(f"<a>{esc(t)}</a>" for t in p.get("hashtags",[]))
