@@ -113,6 +113,7 @@
   @media (max-width:720px){.hero{grid-template-columns:1fr}}
   .lead{cursor:pointer}
   .lead .ph,.lead img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#f1eee8;border-radius:12px;overflow:hidden}
+  .lead p,.card p{white-space:pre-line}
   .lead .cat{margin:16px 0 9px;color:var(--spine)}
   .lead h2{font-family:"Source Serif 4";font-weight:700;font-size:clamp(24px,3vw,33px);line-height:1.14;letter-spacing:-.015em}
   .lead:hover h2{color:var(--amber-deep)}
@@ -479,13 +480,13 @@ function filtered(){
     if(ihale){
       if(!p.ihale) return false;                        // yalnızca açık ihale haberleri
       if(p.ihaleSon && p.ihaleSon < todayISO) return false; // son teklif tarihi geçmişse gizle
-    } else if(!p.pin && activeCat!=="all" && p.cat!==activeCat) return false; // sabit postlar tüm sekmelerde görünür
+    } else if(!isPinned(p) && activeCat!=="all" && p.cat!==activeCat) return false; // sabit postlar tüm sekmelerde görünür
     if(!query) return true;
     return [p.baslik,p.spot,p.idare,p.yer,p.ikn,p.kategori].join(" ").toLowerCase().includes(query);
   }).sort((a,b)=>{
     if(!ihale){                                         // sabit postlar en üstte (İhaleler hariç)
-      if(a.pin && !b.pin) return -1;
-      if(b.pin && !a.pin) return 1;
+      if(isPinned(a) && !isPinned(b)) return -1;
+      if(isPinned(b) && !isPinned(a)) return 1;
     }
     return (b.tarih||"").localeCompare(a.tarih||"");
   });
@@ -538,7 +539,8 @@ function renderHome(){
   app.innerHTML = `<div class="main"><div>${content}</div><aside>${sidebar}</aside></div>`;
 }
 
-function ozelBadge(p){return p.ozel?`<div class="ozel"><span class="ozel-b">ÖZEL HABER</span><span class="ozel-t">Endüstri Yatırım Gündemi Özel Haberi</span></div>`:"";}
+function isPinned(p){ if(!p.pin) return false; const n=Date.now(); if(p.pinUntil && n>=Date.parse(p.pinUntil)) return false; if(p.pinAfter && n<Date.parse(p.pinAfter)) return false; return true; }
+function ozelBadge(p){ if(p.sponsor) return `<div class="ozel"><span class="ozel-b">SPONSORLU İÇERİK</span><span class="ozel-t">${esc(p.sponsor)}</span></div>`; return p.ozel?`<div class="ozel"><span class="ozel-b">ÖZEL HABER</span><span class="ozel-t">Endüstri Yatırım Gündemi Özel Haberi</span></div>`:"";}
 function card(p){
   return `<article class="card" data-go="${slugOf(p)}" style="--spine:var(--c-${p.cat})">
     ${cover(p,520,325)}

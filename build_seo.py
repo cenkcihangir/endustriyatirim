@@ -383,7 +383,7 @@ display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0
 a{{color:#916a1f;font-weight:600}}</style>
 </head>
 <body>
-<p>Yönlendiriliyorsunuz… <a href="{esc(link)}">Bülten abonelik sayfasına git →</a></p>
+<p>Yönlendiriliyorsunuz… <a href="{esc(link)}">Sayfaya git →</a></p>
 </body>
 </html>"""
 
