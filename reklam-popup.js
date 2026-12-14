@@ -3,7 +3,7 @@
    Tek dosya: hem CSS'i hem modalı kendisi oluşturur.
    Kullanım: her sayfada </body>'den önce tek satır:
      <script src="/reklam-popup.js" defer></script>
-   Reklamı değiştirmek: /images/reklam-popup.png dosyasını değiştir (yeni reklam
+   Reklamı değiştirmek: /images/reklam-popup.jpg dosyasını değiştir (yeni reklam
    gelince aynı ölçüde bir görsel koyman yeterli). Ayarlar aşağıda CFG'de.
 
    Bir reklamverene özel yayınlamak için CFG içinde:
@@ -21,7 +21,7 @@
   if (!ENABLED) return;
 
   var CFG = {
-    img: "/images/reklam-popup.png",                 // reklam görseli (site kökünden)
+    img: "/images/reklam-popup.jpg",                 // reklam görseli (site kökünden)
     mail: "info@endustriyatirim.com.tr",
     subject: "Reklam Talebi - Endüstri Yatırım Gündemi",
     link: "",                                         // reklamveren sitesi (UTM'li). Boşsa mailto kullanılır.
