@@ -24,7 +24,7 @@
     img: "/images/reklam-popup.jpg",                 // reklam görseli (site kökünden)
     mail: "info@endustriyatirim.com.tr",
     subject: "Reklam Talebi - Endüstri Yatırım Gündemi",
-    link: "",                                         // reklamveren sitesi (UTM'li). Boşsa mailto kullanılır.
+    link: "https://cvsair.com.tr/?utm_source=endustriyatirim&utm_medium=popup&utm_campaign=cvsair",                                         // reklamveren sitesi (UTM'li). Boşsa mailto kullanılır.
     reklamveren: "cvsair",                          // GA4 etiketi (ör. "ekin_paslanmaz")
     noLink: true,                                     // true: görsel tıklanamaz (link verilmediğinde)
     delay: 800,                                       // açılma gecikmesi (ms)
