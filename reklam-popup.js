@@ -17,7 +17,7 @@
      AdSense inceleme süresince pop-up kapalı tutulur.
      Pop-up’ı yeniden açmak için: ENABLED = true yap.
      ================================================= */
-  var ENABLED = false;
+  var ENABLED = true;
   if (!ENABLED) return;
 
   var CFG = {
@@ -25,7 +25,8 @@
     mail: "info@endustriyatirim.com.tr",
     subject: "Reklam Talebi - Endüstri Yatırım Gündemi",
     link: "",                                         // reklamveren sitesi (UTM'li). Boşsa mailto kullanılır.
-    reklamveren: "bos_alan",                          // GA4 etiketi (ör. "ekin_paslanmaz")
+    reklamveren: "cvsair",                          // GA4 etiketi (ör. "ekin_paslanmaz")
+    noLink: true,                                     // true: görsel tıklanamaz (link verilmediğinde)
     delay: 800,                                       // açılma gecikmesi (ms)
     once: "session"                                   // "session" | "always" | "daily"
   };
@@ -95,9 +96,11 @@
     overlay.innerHTML =
         '<div class="adm-box">'
       +   '<button class="adm-x" data-adm-close aria-label="Kapat">&times;</button>'
-      +   '<a class="adm-media" href="' + href + '"' + extAttr + '>'
-      +     '<img src="' + CFG.img + '" alt="' + altTxt + '"/>'
-      +   '</a>'
+      +   (CFG.noLink && !CFG.link
+            ? '<div class="adm-media"><img src="' + CFG.img + '" alt="Cvsair — Endüstriyel Havalandırmada Güçlü Çözümler"/></div>'
+            : '<a class="adm-media" href="' + href + '"' + extAttr + '>'
+            +   '<img src="' + CFG.img + '" alt="' + altTxt + '"/>'
+            + '</a>')
       +   '<div class="adm-bar"><span class="adm-note">REKLAM</span>'
       +     '<button class="adm-close" data-adm-close>Kapat</button></div>'
       + '</div>';
