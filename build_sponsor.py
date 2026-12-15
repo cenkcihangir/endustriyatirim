@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Sponsorlu haber sayfaları: sponsorlu/<slug>.json -> sponsorlu/<slug>.html
-Ana sayfada/sitemap'te yer almaz, noindex, Google reklam kodu ve reklam pop-up'ı yok.
+Ana sayfada yer almaz, sitemap'te yer alır, indexlenebilir, Google reklam kodu ve reklam pop-up'ı yok.
 Gövde blokları: p (\x01url\x02metin\x03 = bağlantı), h (ara başlık), fig (n. görsel + açıklama)."""
 import json,glob,re,html
 import build_seo as B
@@ -23,7 +23,7 @@ for f in glob.glob("sponsorlu/*.json"):
         else: parts.append(f'<figure><img src="{B.DOMAIN}/{imgs[b["n"]-1]}" alt="{B.esc(b["cap"])}" loading="lazy"/><figcaption>{B.esc(b["cap"])}</figcaption></figure>')
     h=re.sub(r'<div class="body">.*?</div>\n',lambda m:'<div class="body">'+"".join(parts)+'</div>\n',h,count=1,flags=re.S)
     h=re.sub(r'<script async src="https://pagead2[^>]*></script>\n','',h)
-    h=h.replace('content="index,follow,max-image-preview:large"','content="noindex,nofollow"')
+    # sponsorlu sayfa Google dizinine açık (index,follow): varsayılan robots etiketi korunur
     h=re.sub(r'<div class="hero">.*?</div>\n','',h,count=1,flags=re.S)
     h=re.sub(r'  <a class="cta"[^>]*>.*?</a>\n','',h,count=1)
     h=h.replace('<script src="/reklam-popup.js" defer></script>\n','')

@@ -391,6 +391,7 @@ a{{color:#916a1f;font-weight:600}}</style>
 # Elle hazırlanan (build_seo.py'nin üretmediği) statik sayfalar — sitemap'te kalıcı yer alır
 STATIC_PAGES = [
     ("/reklam.html", "0.6", "monthly"),
+    ("/sponsorlu/sanayi-fuarlarinda-urun-demosu-ekran-podyum-ve-prova.html", "0.7", "monthly"),
 ]
 
 def build_sitemap(posts):
