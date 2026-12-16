@@ -45,7 +45,11 @@
   .top a.home:hover{color:var(--amber-deep)}
 
   /* ana alan */
-  main{flex:1;display:flex;align-items:center;justify-content:center;padding:44px 0}
+  main{flex:1;display:block;padding:44px 0;min-width:0}
+  main .wrap{min-width:0}
+  .card{min-width:0;overflow:hidden}
+  body{overflow-x:hidden}
+  .ei-noad{display:none!important;height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
   .card{
     width:100%;background:linear-gradient(162deg,var(--navy),var(--navy-2));
     color:#fff;border-radius:18px;padding:38px 34px;
@@ -132,5 +136,29 @@
 </footer>
 
 
+<script>
+/* Abone sayfası: reklamlar yalnızca sayfanın üstünde ve altında (gövde seviyesinde) kalsın;
+   form alanı içindeki ve yanlardaki (sabit/dar) reklamlar gizlenir. Alt sabit (anchor) reklam serbest. */
+(function(){
+  function sweep(){
+    var els=document.querySelectorAll(".google-auto-placed,ins.adsbygoogle,iframe[id^='google_ads_iframe']");
+    for(var i=0;i<els.length;i++){
+      var el=els[i], hide=false;
+      if(el.closest("main")) hide=true;
+      else {
+        var cs=getComputedStyle(el);
+        if(cs.position==="fixed"){
+          var r=el.getBoundingClientRect();
+          var anchor=(r.width>window.innerWidth*0.6);
+          if(!anchor) hide=true;
+        }
+      }
+      if(hide) el.classList.add("ei-noad");
+    }
+  }
+  new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(sweep,1500); sweep();
+})();
+</script>
 </body>
 </html>
