@@ -293,6 +293,7 @@
     .cookie button{flex:1}
   }
 
+  .ei-noad{display:none!important;height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
   @media (prefers-reduced-motion:reduce){.move{animation:none}*{transition:none!important}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4865543511794911" crossorigin="anonymous"></script>
@@ -768,5 +769,27 @@ fetch("posts.json",{cache:"no-store"})
   .catch(()=>{ window.__postsLoaded=true; route(); });
 </script>
   <script src="/reklam-popup.js" defer></script>
+<script>
+/* Google otomatik reklamlar üst menü / logo / sabit haber arasına (main#app öncesine) girmesin */
+(function(){
+  function sweep(){
+    var m=document.getElementById('app'); if(!m) return;
+    var list=document.querySelectorAll('.google-auto-placed, ins.adsbygoogle, iframe[id^="google_ads_iframe"]');
+    for(var i=0;i<list.length;i++){
+      var e=list[i];
+      if(e.contains(m)||m.contains(e)||e.classList.contains('ei-noad')) continue;
+      if(!(e.compareDocumentPosition(m)&Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      var st=window.getComputedStyle(e); if(st.position==='fixed') continue;
+      var t=e.closest('.google-auto-placed')||e; if(t.contains(m)) continue;
+      t.classList.add('ei-noad');
+    }
+  }
+  var tm=null;
+  function later(){ if(tm) return; tm=setTimeout(function(){tm=null;try{sweep()}catch(x){}},50); }
+  try{ new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','data-ad-status']}); }catch(x){}
+  document.addEventListener('DOMContentLoaded',later); window.addEventListener('load',later);
+  setInterval(function(){try{sweep()}catch(x){}},1500);
+})();
+</script>
 </body>
 </html>
