@@ -165,6 +165,19 @@
   .news-cta button{background:var(--amber);color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
   .news-cta button:hover{background:var(--amber-deep)}
   .news-cta .ok{font-size:13px;color:#8fe0a8;margin-top:10px;display:none}
+  .brevo-f{display:block;width:100%;max-width:540px;height:320px;border:0;margin:0 auto;border-radius:10px;background:#fff}
+  .news-m{display:none}
+  @media (max-width:940px){
+    aside .news-cta{display:none}
+    .news-m{display:block;background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff}
+    .news-m summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;max-width:1180px;margin:0 auto}
+    .news-m summary::-webkit-details-marker{display:none}
+    .news-m .nm-t{font-size:13px;line-height:1.3;color:#dbe4ee}
+    .news-m .nm-t b{display:block;color:#fff;font-family:"Source Serif 4";font-size:15px}
+    .news-m .nm-b{background:var(--amber);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px;white-space:nowrap}
+    .news-m[open] .nm-b{background:#33506f}
+    .news-m .nm-f{padding:0 16px 16px;max-width:1180px;margin:0 auto}
+  }
 
   .pop a{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2);cursor:pointer}
   .pop a:last-child{border-bottom:0}
@@ -343,6 +356,11 @@
   </div>
 </div>
 
+<details class="news-m" id="newsm">
+  <summary><span class="nm-t"><b>Haftalık Bülten · Ücretsiz</b>Her Pazartesi 08:00 e-postanıza gelsin</span><span class="nm-b" id="nmb">Abone Ol</span></summary>
+  <div class="nm-f" id="nmf"></div>
+</details>
+
 <main class="wrap" id="app"><!-- render target --></main>
 
 <footer>
@@ -469,7 +487,7 @@ document.addEventListener("click", e=>{
   const nav = e.target.closest("[data-nav]");
   if(nav){ e.preventDefault();
     if(nav.dataset.nav==="home"){ activeCat="all"; query=""; $("#q").value=""; buildNav(); location.hash=""; renderHome(); }
-    if(nav.dataset.nav==="bulten"){ location.hash=""; renderHome(); setTimeout(()=>$(".news-cta")?.scrollIntoView({behavior:"smooth",block:"center"}),50); }
+    if(nav.dataset.nav==="bulten"){ location.hash=""; renderHome(); setTimeout(()=>{ const m=document.getElementById("newsm"); if(m && getComputedStyle(m).display!=="none"){ m.open=true; m.scrollIntoView({behavior:"smooth",block:"start"}); } else { $(".news-cta")?.scrollIntoView({behavior:"smooth",block:"center"}); } },50); }
   }
 });
 $("#q").addEventListener("input", e=>{ query=e.target.value.trim().toLowerCase(); if(location.hash) location.hash=""; renderHome(); });
@@ -561,11 +579,7 @@ function renderSidebar(list){
     <div class="k">Haftalık Bülten</div>
     <h3>Her Pazartesi 08:00</h3>
     <p>Haftanın öne çıkan ihale ve yatırım haberleri e-posta kutunuza gelsin.</p>
-    <div class="f">
-      <input id="mail" type="email" placeholder="E-posta adresiniz" />
-      <button id="sub">Abone Ol</button>
-    </div>
-    <div class="ok" id="okmsg">✓ Teşekkürler! Abonelik isteğiniz alındı.</div>
+    <iframe class="brevo-f" src="https://f09bd647.sibforms.com/v2/serve/MUIFAClinjCI5Jk03G48gvNyJggS8Yj4H2lMXdBdgHc_LXGj-WBcMKPV2yuRhRBnMS7GJL9cKPBOGJFSKrjMcCn3icmqvQWNG9IeLb7k0VBXZszQyXCHPtt3YXgmAaU6TDlc97tjyNff5MAd6K6nP7np6qHWZE24PeeaiWtHq-B1VrpRcx3XxD9I7QZt4BWk0drEjk5zKOdO7JXhbw==" title="Haftalık bülten abonelik formu" frameborder="0" scrolling="auto" allowfullscreen loading="lazy"></iframe>
   </div>
 
   <div class="box pop">
@@ -583,54 +597,7 @@ function renderSidebar(list){
   </div>`;
 }
 
-/* ============================================================
-   BÜLTEN ABONELİĞİ  (Web3Forms — statik sitede backend gerektirmez)
-   Ziyaretçi e-postasını yazıp "Abone Ol" deyince, hiçbir e-posta
-   uygulaması AÇILMADAN abonelik isteği doğrudan
-   info@endustriyatirim.com.tr adresine düşer.
-
-   KURULUM (1 dakika, ücretsiz):
-   1) web3forms.com adresine gidin, "Create Access Key" deyin ve
-      hedef e-posta olarak info@endustriyatirim.com.tr girin.
-   2) Mailinize gelen Access Key'i (uuid) aşağıya tırnak içine yapıştırın.
-   Anahtar boş bırakılırsa geçici olarak mailto yöntemi çalışır.
-   ============================================================ */
-const WEB3FORMS_KEY = "63d73025-c068-4d92-a994-ed92c878153d"; // Web3Forms Access Key (info@endustriyatirim.com.tr)
-
-document.addEventListener("click", async e=>{
-  if(!(e.target && e.target.id==="sub")) return;
-  const m=$("#mail"), ok=$("#okmsg"), btn=e.target;
-  if(!(m && /.+@.+\..+/.test(m.value))){ m && m.focus(); return; }
-
-  if(WEB3FORMS_KEY){
-    btn.disabled=true; btn.textContent="Gönderiliyor…";
-    try{
-      const r=await fetch("https://api.web3forms.com/submit",{
-        method:"POST",
-        headers:{"Accept":"application/json","Content-Type":"application/json"},
-        body:JSON.stringify({
-          access_key:WEB3FORMS_KEY,
-          subject:"Yeni Bülten Aboneliği",
-          from_name:"Endüstri Yatırım Gündemi — Bülten",
-          email:m.value,
-          message:"Yeni bülten abonelik isteği: "+m.value,
-          botcheck:""
-        })
-      });
-      const j=await r.json().catch(()=>({}));
-      if(r.ok && j.success!==false){ ok.textContent="✓ Teşekkürler! Aboneliğiniz alındı."; ok.style.display="block"; m.value=""; }
-      else { ok.textContent="Bir sorun oluştu, lütfen tekrar deneyin."; ok.style.display="block"; }
-    }catch(err){ ok.textContent="Bağlantı hatası, lütfen tekrar deneyin."; ok.style.display="block"; }
-    btn.disabled=false; btn.textContent="Abone Ol";
-  } else {
-    // geçici yöntem (Access Key girilene kadar): e-posta uygulaması açar
-    const konu=encodeURIComponent("Bülten Aboneliği");
-    const govde=encodeURIComponent("Merhaba,\n\nHaftalık Endüstri Yatırım Gündemi bültenine abone olmak istiyorum.\n\nAbone e-postası: "+m.value);
-    window.location.href="mailto:info@endustriyatirim.com.tr?subject="+konu+"&body="+govde;
-    ok.textContent="✓ E-posta uygulamanız açılıyor — göndererek aboneliğinizi tamamlayın.";
-    ok.style.display="block"; m.value="";
-  }
-});
+/* Bülten aboneliği: Brevo iframe formu (sidebar + mobil üst bar) */
 
 /* ihale bilgileri kutusu — yalnızca ihale verisi varsa ve dolu satırlarla */
 function detailBox(p){
@@ -789,6 +756,16 @@ fetch("posts.json",{cache:"no-store"})
   try{ new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','data-ad-status']}); }catch(x){}
   document.addEventListener('DOMContentLoaded',later); window.addEventListener('load',later);
   setInterval(function(){try{sweep()}catch(x){}},1500);
+})();
+</script>
+<script>
+(function(){
+  var d=document.getElementById("newsm"), f=document.getElementById("nmf"), b=document.getElementById("nmb");
+  if(!d) return;
+  d.addEventListener("toggle",function(){
+    if(d.open){ if(!f.firstChild){ f.innerHTML='<iframe class="brevo-f" src="https://f09bd647.sibforms.com/v2/serve/MUIFAClinjCI5Jk03G48gvNyJggS8Yj4H2lMXdBdgHc_LXGj-WBcMKPV2yuRhRBnMS7GJL9cKPBOGJFSKrjMcCn3icmqvQWNG9IeLb7k0VBXZszQyXCHPtt3YXgmAaU6TDlc97tjyNff5MAd6K6nP7np6qHWZE24PeeaiWtHq-B1VrpRcx3XxD9I7QZt4BWk0drEjk5zKOdO7JXhbw==" title="Haftalık bülten abonelik formu" frameborder="0" scrolling="auto" allowfullscreen loading="lazy"></iframe>'; } b.textContent="Kapat"; }
+    else { b.textContent="Abone Ol"; }
+  });
 })();
 </script>
 </body>

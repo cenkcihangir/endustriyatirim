@@ -150,6 +150,7 @@ padding:11px 18px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:no
 .news-cta button:hover{background:var(--amber-deep)}
 .news-cta button:disabled{opacity:.7;cursor:default}
 .news-cta .ok{font-size:13px;color:#8fe0a8;margin-top:10px;display:none}
+.brevo-f{display:block;width:100%;max-width:540px;height:320px;border:0;margin:0 auto;border-radius:10px;background:#fff}
 @media(max-width:640px){article{padding:24px 20px}h1{font-size:25px}.spot{font-size:16px}
 .news-cta .f{flex-direction:column}
 .mast .logo .mk{width:40px;height:40px}.mast .logo .bt{font-size:18px}
@@ -161,39 +162,11 @@ NEWSLETTER_HTML = """  <section class="news-cta" aria-label="Haftalık Bülten">
     <div class="k">Haftalık Bülten</div>
     <h3>Her Pazartesi 08:00</h3>
     <p>Haftanın öne çıkan ihale ve yatırım haberleri e-posta kutunuza gelsin.</p>
-    <div class="f">
-      <input id="mail" type="email" placeholder="E-posta adresiniz" />
-      <button id="sub" type="button">Abone Ol</button>
-    </div>
-    <div class="ok" id="okmsg">✓ Teşekkürler! Abonelik isteğiniz alındı.</div>
+    <iframe class="brevo-f" src="https://f09bd647.sibforms.com/v2/serve/MUIFAClinjCI5Jk03G48gvNyJggS8Yj4H2lMXdBdgHc_LXGj-WBcMKPV2yuRhRBnMS7GJL9cKPBOGJFSKrjMcCn3icmqvQWNG9IeLb7k0VBXZszQyXCHPtt3YXgmAaU6TDlc97tjyNff5MAd6K6nP7np6qHWZE24PeeaiWtHq-B1VrpRcx3XxD9I7QZt4BWk0drEjk5zKOdO7JXhbw==" title="Haftalık bülten abonelik formu" frameborder="0" scrolling="auto" allowfullscreen loading="lazy"></iframe>
   </section>"""
 
-# Web3Forms — ana sayfadakiyle aynı access key (info@endustriyatirim.com.tr)
-NEWSLETTER_JS = """<script>
-(function(){
-  var KEY="63d73025-c068-4d92-a994-ed92c878153d";
-  var btn=document.getElementById("sub");
-  if(!btn) return;
-  btn.addEventListener("click", async function(){
-    var m=document.getElementById("mail"), ok=document.getElementById("okmsg");
-    if(!(m && /.+@.+\\..+/.test(m.value))){ if(m) m.focus(); return; }
-    btn.disabled=true; btn.textContent="Gönderiliyor…";
-    try{
-      var r=await fetch("https://api.web3forms.com/submit",{
-        method:"POST",
-        headers:{"Accept":"application/json","Content-Type":"application/json"},
-        body:JSON.stringify({access_key:KEY,subject:"Yeni Bülten Aboneliği",
-          from_name:"Endüstri Yatırım Gündemi — Bülten",email:m.value,
-          message:"Yeni bülten abonelik isteği: "+m.value,botcheck:""})
-      });
-      var j=await r.json().catch(function(){return {};});
-      if(r.ok && j.success!==false){ ok.textContent="✓ Teşekkürler! Aboneliğiniz alındı."; ok.style.display="block"; m.value=""; }
-      else { ok.textContent="Bir sorun oluştu, lütfen tekrar deneyin."; ok.style.display="block"; }
-    }catch(err){ ok.textContent="Bağlantı hatası, lütfen tekrar deneyin."; ok.style.display="block"; }
-    btn.disabled=false; btn.textContent="Abone Ol";
-  });
-})();
-</script>"""
+# Abonelik Brevo iframe formu ile alınıyor; ayrı JS gerekmiyor
+NEWSLETTER_JS = ""
 
 def degerlendirme_box(p):
     dv = p.get("degerlendirme")
