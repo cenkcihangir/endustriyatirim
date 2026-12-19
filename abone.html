@@ -45,11 +45,7 @@
   .top a.home:hover{color:var(--amber-deep)}
 
   /* ana alan */
-  main{flex:1;display:block;padding:44px 0;min-width:0}
-  main .wrap{min-width:0}
-  .card{min-width:0;overflow:hidden}
-  body{overflow-x:hidden}
-  .ei-noad{display:none!important;height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:44px 0}
   .card{
     width:100%;background:linear-gradient(162deg,var(--navy),var(--navy-2));
     color:#fff;border-radius:18px;padding:38px 34px;
@@ -82,8 +78,6 @@
   .msg.err{color:#f2a9a0}
   .fine{font-size:11.5px;color:#8aa0b6;margin-top:16px;line-height:1.5}
 
-  .brevo-wrap{background:#fff;border-radius:12px;padding:6px;margin-top:4px}
-  .brevo-f{display:block;width:100%;max-width:540px;height:520px;border:0;margin:0 auto}
   footer{border-top:1px solid var(--line);background:#fff;padding:18px 0}
   footer .wrap{max-width:1180px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);font-family:"IBM Plex Mono"}
   footer a:hover{color:var(--amber-deep)}
@@ -119,11 +113,16 @@
        
       </ul>
 
-      <div class="brevo-wrap">
-        <iframe class="brevo-f" src="https://f09bd647.sibforms.com/v2/serve/MUIFAClinjCI5Jk03G48gvNyJggS8Yj4H2lMXdBdgHc_LXGj-WBcMKPV2yuRhRBnMS7GJL9cKPBOGJFSKrjMcCn3icmqvQWNG9IeLb7k0VBXZszQyXCHPtt3YXgmAaU6TDlc97tjyNff5MAd6K6nP7np6qHWZE24PeeaiWtHq-B1VrpRcx3XxD9I7QZt4BWk0drEjk5zKOdO7JXhbw==" title="Haftalık bülten abonelik formu" frameborder="0" scrolling="auto" allowfullscreen loading="lazy"></iframe>
-      </div>
+      <form id="subform" novalidate>
+        <div class="field">
+          <label for="email">E-posta adresiniz</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ornek@sirket.com" required />
+        </div>
+        <button id="sub" type="submit">Bültene Abone Ol</button>
+        <div class="msg" id="msg"></div>
+      </form>
 
-      <div class="fine">Abone olarak haftalık bülteni almayı kabul etmiş olursunuz. E-posta adresiniz yalnızca bülten gönderimi için kullanılır; dilediğiniz zaman her bültendeki “abonelikten çık” bağlantısıyla ayrılabilirsiniz.</div>
+      <div class="fine">Abone olarak haftalık bülteni almayı kabul etmiş olursunuz. E-posta adresiniz yalnızca bülten gönderimi için kullanılır, üçüncü taraflarla paylaşılmaz.</div>
     </div>
   </div>
 </main>
@@ -135,30 +134,46 @@
   </div>
 </footer>
 
-
 <script>
-/* Abone sayfası: reklamlar yalnızca sayfanın üstünde ve altında (gövde seviyesinde) kalsın;
-   form alanı içindeki ve yanlardaki (sabit/dar) reklamlar gizlenir. Alt sabit (anchor) reklam serbest. */
-(function(){
-  function sweep(){
-    var els=document.querySelectorAll(".google-auto-placed,ins.adsbygoogle,iframe[id^='google_ads_iframe']");
-    for(var i=0;i<els.length;i++){
-      var el=els[i], hide=false;
-      if(el.closest("main")) hide=true;
-      else {
-        var cs=getComputedStyle(el);
-        if(cs.position==="fixed"){
-          var r=el.getBoundingClientRect();
-          var anchor=(r.width>window.innerWidth*0.6);
-          if(!anchor) hide=true;
-        }
+  const WEB3FORMS_KEY = "63d73025-c068-4d92-a994-ed92c878153d";
+  const form = document.getElementById("subform");
+  const email = document.getElementById("email");
+  const btn = document.getElementById("sub");
+  const msg = document.getElementById("msg");
+
+  function show(text, ok){ msg.textContent = text; msg.className = "msg " + (ok ? "ok" : "err"); msg.style.display = "block"; }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if(!/.+@.+\..+/.test(email.value)){ email.focus(); show("Lütfen geçerli bir e-posta adresi girin.", false); return; }
+    btn.disabled = true; btn.textContent = "Gönderiliyor…";
+    try{
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Accept":"application/json", "Content-Type":"application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: "Yeni Bülten Aboneliği (abone.html)",
+          from_name: "Endüstri Yatırım Gündemi — Bülten",
+          email: email.value,
+          message: "Yeni bülten abonelik isteği (abone sayfası): " + email.value,
+          botcheck: ""
+        })
+      });
+      const j = await r.json().catch(()=>({}));
+      if(r.ok && j.success !== false){
+        form.reset();
+        show("✓ Teşekkürler! Aboneliğiniz alındı. Bir sonraki bültende görüşmek üzere.", true);
+        btn.textContent = "Abone olundu ✓";
+      } else {
+        show("Bir sorun oluştu, lütfen tekrar deneyin.", false);
+        btn.disabled = false; btn.textContent = "Bültene Abone Ol";
       }
-      if(hide) el.classList.add("ei-noad");
+    } catch(err){
+      show("Bağlantı hatası, lütfen tekrar deneyin.", false);
+      btn.disabled = false; btn.textContent = "Bültene Abone Ol";
     }
-  }
-  new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true});
-  setInterval(sweep,1500); sweep();
-})();
+  });
 </script>
 </body>
 </html>
